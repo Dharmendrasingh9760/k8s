@@ -1,0 +1,26 @@
+
+name: EC2 Deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Deploy on EC2
+        run: |
+          echo "Deployment started"
+          cd /home/ubuntu/k8s
+          git pull origin main
+          docker compose up -d --build --remove-orphans
+
+      - name: Check Containers
+        run: docker compose ps
