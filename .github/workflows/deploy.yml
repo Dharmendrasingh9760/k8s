@@ -1,5 +1,5 @@
 
-name: EC2 Deployment
+name: Deploy Monitoring Stack
 
 on:
   push:
@@ -12,15 +12,18 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Deploy on EC2
+      - name: Check Docker
         run: |
-          echo "Deployment started"
-          cd /home/ubuntu/k8s
-          git pull origin main
-          docker compose up -d --build --remove-orphans
+          docker --version
+          docker compose version
 
-      - name: Check Containers
-        run: docker compose ps
+      - name: Deploy Monitoring Stack
+        run: |
+          docker compose -f "$GITHUB_WORKSPACE/docker-compose.yml" up -d --build --remove-orphans
+
+      - name: Verify Deployment
+        run: |
+          docker compose -f "$GITHUB_WORKSPACE/docker-compose.yml" ps
